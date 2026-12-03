@@ -13,14 +13,4 @@ export default defineConfig({
     }),
     tailwindcss(),
   ],
-  build: {
-    chunkSizeWarningLimit: 7500, // KB
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          incode: ["@incodetech/welcome"],
-        },
-      },
-    },
-  },
 });

@@ -1,14 +1,7 @@
-import React from 'react';
-import IDVFlow from './features/idv/IDVFlow';
 import SupportChatWidget from './components/support/SupportChatWidget';
 
-const App: React.FC = () => {
-  return (
-    <>
-      <IDVFlow />
-      <SupportChatWidget />
-    </>
-  );
-};
+const App = () => (
+  <SupportChatWidget user={{ userId: 'demo-user', name: 'Demo User', email: 'demo@example.com' }} />
+);
 
 export default App;

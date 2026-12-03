@@ -1,5 +1,5 @@
 {
-  "name": "idv-web-app",
+  "name": "verifinow-support-chat-widget",
   "private": true,
   "version": "2.0.0",
   "type": "module",
@@ -11,22 +11,14 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "build:dev": "env-cmd -f .env.dev npm run build"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@adonisjs/transmit-client": "^1.1.0",
-    "@incodetech/welcome": "1.93.0",
-    "@reduxjs/toolkit": "^2.11.2",
     "axios": "^1.15.1",
-    "env-cmd": "^11.0.0",
     "lucide-react": "^1.48.0",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0",
-    "react-gps-guard": "^2.0.0",
-    "react-loader-spinner": "^8.0.2",
-    "react-qr-code": "^2.2.0",
-    "react-redux": "^9.2.0"
+    "react-dom": "^19.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

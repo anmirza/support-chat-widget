@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Headset, LifeBuoy, Send, TriangleAlert, X } from 'lucide-react'
 import { useSupportChat } from '../../hooks/useSupportChat'
-import { useAppSelector } from '../../store/hooks'
 import { isSupportChatEnabled, type SupportChatUser } from '../../services/supportChatApi'
 
 const formatTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -143,13 +142,9 @@ const ChatPanel = ({ user, onClose }: { user: SupportChatUser; onClose: () => vo
   )
 }
 
-/**
- * Support help button and panel. The user comes from the get-link response (stored by useIDV),
- * so nothing is shown until the link is verified or when the support API url is not set.
- */
-const SupportChatWidget = () => {
+/** Support help button and panel. Nothing is shown without a user or when the support API url is not set. */
+const SupportChatWidget = ({ user }: { user: SupportChatUser | null | undefined }) => {
   const [isOpen, setIsOpen] = useState(false)
-  const user = useAppSelector(state => state.idv.supportUser)
 
   if (!isSupportChatEnabled || !user) return null
 
