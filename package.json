@@ -1,11 +1,17 @@
 {
   "name": "verifinow-support-chat-widget",
-  "private": true,
+  "private": false,
   "version": "1.0.0",
   "type": "module",
   "files": [
     "dist"
   ],
+  "author": "Ahmed Nabeel <anmirza37@gmail.com>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/anmirza/react-gps-guard/issues"
+  },
+  "homepage": "https://github.com/anmirza/react-gps-guard#readme",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,6 +21,10 @@
       "import": "./dist/index.js"
     },
     "./style.css": "./dist/style.css"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "sideEffects": [
     "**/*.css"
