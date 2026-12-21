@@ -1,10 +1,14 @@
 import SupportChatWidget from './components/support/SupportChatWidget'
+import type { SupportChatUser } from './services/supportChatApi'
 
-// Local demo only: a consumer of the package passes its own user.
-const App = () => (
-  <SupportChatWidget
-    user={{ userId: '00000000-0000-4000-8000-000000000002', name: 'Ahmed Raza', email: 'demo@example.com' }}
-  />
-)
+const params = new URLSearchParams(window.location.search)
+
+const demoUser: SupportChatUser = {
+  userId: params.get('userId') ?? 'b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+  name: params.get('name') ?? 'Jane Doe',
+  email: params.get('email') ?? 'jane@example.com',
+}
+
+const App = () => <SupportChatWidget user={demoUser} />
 
 export default App

@@ -1,77 +1,267 @@
-# React + TypeScript + Vite
+# verifinow-support-chat-widget
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A drop-in React chat widget that lets VerifiNow users talk to the support team from any project. Messages are stored by the VerifiNow support system, and staff replies show up live.
 
-Currently, two official plugins are available:
+<img src="assets/demo.gif" width="420" alt="A user sends a message and the support team's reply arrives live">
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## React Compiler
+- **One Component**: Render `<SupportChatWidget user={...} />` and you are done. No provider, no setup call, no API url to pass.
+- **Live Replies**: Staff replies arrive instantly over a live stream, and missed messages are reloaded after a reconnect.
+- **Persistent Conversations**: The chat belongs to the user's `userId`, so users can close the page and come back later to read the reply.
+- **No Login Needed**: The widget identifies the user from the details you pass in. The first message creates their chat.
+- **Safe Styling**: Ships its own small, scoped stylesheet. It does not reset or restyle anything in your app.
+- **Strongly Typed**: Built with TypeScript and ships its type definitions.
+- **Modern Module Support**: ESM build for React 19, with React kept as a peer dependency so your app's copy is used.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+---
 
-Note: This will impact Vite dev & build performances.
+## Installation
 
-## Expanding the ESLint configuration
+The package is installed from its private GitHub repository, [anmirza/support_chat_widget](https://github.com/anmirza/support_chat_widget), so you need read access to it.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install github:anmirza/support_chat_widget
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+This adds it to your `package.json` under its package name:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```json
+"dependencies": {
+  "verifinow-support-chat-widget": "github:anmirza/support_chat_widget"
+}
 ```
-# verifinow-chat-widget-package
-# support_chat_widget
+
+To pin a release instead of following `main`, add a tag or commit after `#`, for example `github:anmirza/support_chat_widget#v2.0.0`.
+
+npm builds the package on install (the `prepare` script). If your npm version holds back install scripts and lists this package, approve it and install again:
+
+```bash
+npm install-scripts approve verifinow-support-chat-widget
+```
+
+Make sure you have `react` and `react-dom` 19 installed.
+
+---
+
+## Quick Start
+
+Import the stylesheet once and render the widget with the current user:
+
+```tsx
+import 'verifinow-support-chat-widget/style.css';
+import { SupportChatWidget } from 'verifinow-support-chat-widget';
+
+function App() {
+  return (
+    <>
+      <MyApp />
+      <SupportChatWidget
+        user={{
+          userId: 'b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+          name: 'Jane Doe',
+          email: 'jane@example.com',
+        }}
+      />
+    </>
+  );
+}
+```
+
+The widget places itself in the bottom-right corner of the page, so it does not matter where in your tree you render it.
+
+---
+
+## Comprehensive Usage Guide
+
+### 1. The Help Button
+
+When the widget is closed it only shows a small **Need help?** button. Clicking it opens the chat panel, and the close button in the header collapses it again.
+
+<img src="assets/launcher.png" width="240" alt="The Need help? button">
+
+```tsx
+<SupportChatWidget user={user} />
+```
+
+### 2. Passing the User
+
+The widget has no login. It trusts the `user` you pass in, so take these details from a source you have already verified, such as your own backend.
+
+- `userId` **must be a UUID**. It is the key of the user's chat: the same `userId` always opens the same conversation.
+- `name` and `email` are shown to the support team. The greeting uses the first word of `name`.
+- `baseUrl` is optional. Pass the url of your app so the support team can see where the user came from.
+
+When the user has no messages yet, the panel greets them by name:
+
+<img src="assets/welcome.png" width="420" alt="Empty chat greeting the user">
+
+```tsx
+<SupportChatWidget
+  user={{
+    userId: account.id,
+    name: account.fullName,
+    email: account.email,
+    baseUrl: window.location.origin,
+  }}
+/>
+```
+
+### 3. Conversations and Live Replies
+
+When the panel opens, the widget loads the user's messages and subscribes to their live channel. Staff replies appear immediately, labelled with the staff member's name and a **Support** badge.
+
+- **Enter** sends the message, **Shift + Enter** adds a new line.
+- The first message creates the chat, so the user details are sent along with every message.
+- If the live stream drops, the widget reloads the messages once it reconnects, so nothing is missed.
+
+<img src="assets/conversation.png" width="420" alt="A conversation between a user and the support team">
+
+### 4. Showing the Widget Only When the User Is Known
+
+The widget needs a user, so render it only once you have one. This is how `verifinow-v2-idv-web` does it: the user comes from the verification link response and is kept in the store.
+
+```tsx
+import { SupportChatWidget } from 'verifinow-support-chat-widget';
+import { useAppSelector } from './store/hooks';
+
+const App = () => {
+  // Set from the get-link response, so support only shows once the link is verified.
+  const supportUser = useAppSelector(state => state.idv.supportUser);
+
+  return (
+    <>
+      <IDVFlow />
+      {supportUser && <SupportChatWidget user={supportUser} />}
+    </>
+  );
+};
+```
+
+### 5. When Support Cannot Be Reached
+
+If the messages cannot be loaded (the support system is down, the network is offline, or the `userId` is not a valid UUID), the panel shows a friendly warning instead of the conversation. Closing and reopening the panel tries again.
+
+If a message fails to send, the text stays in the box and a short error is shown above it, so the user can simply press send again.
+
+<img src="assets/error.png" width="420" alt="Warning shown when support cannot be reached">
+
+### 6. Which Support System the Widget Talks To
+
+There is one VerifiNow support system for every project, so its url is built into the package. Projects never pass it in.
+
+The url comes from `VITE_SUPPORT_API_URL` when the **widget** is built:
+
+| File | Used by | Value |
+|---|---|---|
+| `.env` | `npm run dev` (the demo page) | `http://localhost:3333` |
+| `.env.production` | `npm run build` (the package) | the production support system |
+
+`.env.production` is committed on purpose: installing from git builds the package, and the build needs the url. It only holds a public url, never put secrets in `VITE_` variables.
+
+---
+
+## API Reference
+
+### Component Props (`SupportChatWidgetProps`)
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `user` | `SupportChatUser` | Yes | The person chatting with support. |
+
+### `SupportChatUser`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `userId` | `string` | Yes | UUID of the user. Identifies their chat. |
+| `name` | `string` | Yes | Shown to the support team, 1 to 255 characters. |
+| `email` | `string` | Yes | Shown to the support team. Must be a valid email. |
+| `baseUrl` | `string` | No | Url of the app the user came from. |
+
+### Messages
+
+Messages are 1 to 2000 characters and may not contain HTML.
+
+### Support System Endpoints
+
+The widget only uses these public routes of the support system:
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/api/widget/chats/:userId/messages` | Load the user's messages. |
+| `POST` | `/api/widget/chats/:userId/messages` | Send a message. Creates the chat on the first message. |
+| live stream | `/__transmit/*`, channel `chats/user/:userId` | Receive staff replies as they are sent. |
+
+### Types
+
+**`SupportChatUser`**
+```ts
+type SupportChatUser = {
+  userId: string;
+  name: string;
+  email: string;
+  baseUrl?: string;
+};
+```
+
+**`SupportMessage`**
+```ts
+type SupportMessage = {
+  id: number;
+  from: 'user' | 'staff';
+  senderName: string;
+  text: string;
+  createdAt: string;
+};
+```
+
+---
+
+## Styling
+
+The widget's styles are in a separate file, so import it once in your app:
+```ts
+import 'verifinow-support-chat-widget/style.css';
+```
+
+The stylesheet does **not** include a global CSS reset. Everything the widget needs is scoped to its root element, which has the `.verifinow-support` class, so your app's headings, buttons and spacing stay exactly as they are.
+
+To adjust the widget, target that class in your own CSS. For example, to move it above a bottom navigation bar:
+```css
+.verifinow-support {
+  bottom: 5rem !important;
+}
+```
+
+---
+
+## Development
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+Opens a demo page with the widget, talking to a support system at `http://localhost:3333`. The demo uses a sample user (`Jane Doe`). To chat as someone else, add them to the page url:
+
+```
+http://localhost:5173/?userId=<uuid>&name=<name>&email=<email>
+```
+
+The demo page (`index.html`, `src/main.tsx`, `src/App.tsx`) is not part of the package.
+
+```bash
+npm run build
+```
+Builds the package into `dist/`: `index.js`, `style.css` and the type definitions.
+
+To try local changes in another project before pushing, install the folder:
+```bash
+npm install ../path/to/verifinow-support-chat-widget
+```
+Add `install-links=true` to that project's `.npmrc` so the package is copied instead of symlinked, otherwise the widget picks up a second copy of React. Run `npm install` there again after every rebuild of the widget.
+
+## License
+UNLICENSED. Internal VerifiNow package.
