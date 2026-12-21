@@ -2,7 +2,7 @@
 
 A drop-in React chat widget that lets VerifiNow users talk to the support team from any project. Messages are stored by the VerifiNow support system, and staff replies show up live.
 
-<img src="assets/demo.gif" width="420" alt="A user sends a message and the support team's reply arrives live">
+![A user sends a message and the support team's reply arrives live](assets/demo.gif)
 
 ## Features
 
@@ -78,7 +78,7 @@ The widget places itself in the bottom-right corner of the page, so it does not 
 
 When the widget is closed it only shows a small **Need help?** button. Clicking it opens the chat panel, and the close button in the header collapses it again.
 
-<img src="assets/launcher.png" width="240" alt="The Need help? button">
+![The Need help? button](assets/launcher.png)
 
 ```tsx
 <SupportChatWidget user={user} />
@@ -94,7 +94,7 @@ The widget has no login. It trusts the `user` you pass in, so take these details
 
 When the user has no messages yet, the panel greets them by name:
 
-<img src="assets/welcome.png" width="420" alt="Empty chat greeting the user">
+![Empty chat greeting the user](assets/welcome.png)
 
 ```tsx
 <SupportChatWidget
@@ -115,7 +115,7 @@ When the panel opens, the widget loads the user's messages and subscribes to the
 - The first message creates the chat, so the user details are sent along with every message.
 - If the live stream drops, the widget reloads the messages once it reconnects, so nothing is missed.
 
-<img src="assets/conversation.png" width="420" alt="A conversation between a user and the support team">
+![A conversation between a user and the support team](assets/conversation.png)
 
 ### 4. Showing the Widget Only When the User Is Known
 
@@ -144,7 +144,7 @@ If the messages cannot be loaded (the support system is down, the network is off
 
 If a message fails to send, the text stays in the box and a short error is shown above it, so the user can simply press send again.
 
-<img src="assets/error.png" width="420" alt="Warning shown when support cannot be reached">
+![Warning shown when support cannot be reached](assets/error.png)
 
 ### 6. Which Support System the Widget Talks To
 
