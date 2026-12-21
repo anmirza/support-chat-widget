@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Headset, LifeBuoy, Send, TriangleAlert, X } from 'lucide-react'
 import { useSupportChat } from '../../hooks/useSupportChat'
-import { isSupportChatEnabled, type SupportChatUser } from '../../services/supportChatApi'
+import type { SupportChatUser } from '../../services/supportChatApi'
 
 const formatTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
@@ -142,11 +142,14 @@ const ChatPanel = ({ user, onClose }: { user: SupportChatUser; onClose: () => vo
   )
 }
 
-/** Support help button and panel. Nothing is shown without a user or when the support API url is not set. */
-const SupportChatWidget = ({ user }: { user: SupportChatUser | null | undefined }) => {
-  const [isOpen, setIsOpen] = useState(false)
+export interface SupportChatWidgetProps {
+  /** The person chatting with support. */
+  user: SupportChatUser
+}
 
-  if (!isSupportChatEnabled || !user) return null
+/** Support help button and panel. */
+const SupportChatWidget = ({ user }: SupportChatWidgetProps) => {
+  const [isOpen, setIsOpen] = useState(false)
 
   return (
     <div className="fixed right-4 bottom-4 z-50">

@@ -1,12 +1,10 @@
 import axios from 'axios'
 import { Transmit } from '@adonisjs/transmit-client'
 
-// The chat lives in the support system, which is a different backend from the IDV one.
-const supportApiUrl = import.meta.env.VITE_SUPPORT_API_URL
+/** The one support system every project talks to, set when the widget is built. */
+const API_URL: string = import.meta.env.VITE_SUPPORT_API_URL
 
-const supportApi = axios.create({ baseURL: supportApiUrl })
-
-export const isSupportChatEnabled = Boolean(supportApiUrl)
+const api = axios.create({ baseURL: API_URL })
 
 export interface SupportChatUser {
   userId: string
@@ -25,13 +23,13 @@ export interface SupportMessage {
 }
 
 export const fetchSupportMessages = async (userId: string): Promise<SupportMessage[]> => {
-  const { data } = await supportApi.get(`/api/widget/chats/${userId}/messages`)
+  const { data } = await api.get(`/api/widget/chats/${userId}/messages`)
   return data.data
 }
 
 /** The first message also creates the chat, so the user details are sent with every message. */
 export const sendSupportMessage = async ({ userId, name, email, baseUrl }: SupportChatUser, text: string): Promise<SupportMessage> => {
-  const { data } = await supportApi.post(`/api/widget/chats/${userId}/messages`, { name, email, baseUrl, text })
+  const { data } = await api.post(`/api/widget/chats/${userId}/messages`, { name, email, baseUrl, text })
   return data.data
 }
 
@@ -46,7 +44,7 @@ interface SupportChatListener {
 }
 
 export const listenToSupportChat = (userId: string, { onMessage, onReconnect }: SupportChatListener) => {
-  const transmit = new Transmit({ baseUrl: supportApiUrl })
+  const transmit = new Transmit({ baseUrl: API_URL })
   const subscription = transmit.subscription(`chats/user/${userId}`)
   let wasDisconnected = false
 

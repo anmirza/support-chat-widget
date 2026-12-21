@@ -74,3 +74,4 @@ export default defineConfig([
 ])
 ```
 # verifinow-chat-widget-package
+# support_chat_widget
