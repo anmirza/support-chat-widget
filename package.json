@@ -1,5 +1,5 @@
 {
-  "name": "support-chat-widget",
+  "name": "@verifinow-sdk/support-chat-widget",
   "private": false,
   "version": "1.0.0",
   "type": "module",
