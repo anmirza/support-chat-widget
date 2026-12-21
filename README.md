@@ -1,4 +1,4 @@
-# verifinow-support-chat-widget
+# @verifinow-sdk/support-chat-widget
 
 A drop-in React chat widget that lets VerifiNow users talk to the support team from any project. Messages are stored by the VerifiNow support system, and staff replies show up live.
 
@@ -10,6 +10,8 @@ A drop-in React chat widget that lets VerifiNow users talk to the support team f
 - **Live Replies**: Staff replies arrive instantly over a live stream, and missed messages are reloaded after a reconnect.
 - **Persistent Conversations**: The chat belongs to the user's `userId`, so users can close the page and come back later to read the reply.
 - **No Login Needed**: The widget identifies the user from the details you pass in. The first message creates their chat.
+- **Always Visible**: Drawn in the browser's top layer, so full-screen screens of your app or of SDKs such as Incode cannot cover it.
+- **Crash Safe**: An error inside the widget hides it or shows a warning in the panel. It never breaks your app.
 - **Safe Styling**: Ships its own small, scoped stylesheet. It does not reset or restyle anything in your app.
 - **Strongly Typed**: Built with TypeScript and ships its type definitions.
 - **Modern Module Support**: ESM build for React 19, with React kept as a peer dependency so your app's copy is used.
@@ -18,26 +20,8 @@ A drop-in React chat widget that lets VerifiNow users talk to the support team f
 
 ## Installation
 
-The package is installed from its private GitHub repository, [anmirza/support_chat_widget](https://github.com/anmirza/support_chat_widget), so you need read access to it.
-
 ```bash
-npm install github:anmirza/support_chat_widget
-```
-
-This adds it to your `package.json` under its package name:
-
-```json
-"dependencies": {
-  "verifinow-support-chat-widget": "github:anmirza/support_chat_widget"
-}
-```
-
-To pin a release instead of following `main`, add a tag or commit after `#`, for example `github:anmirza/support_chat_widget#v2.0.0`.
-
-npm builds the package on install (the `prepare` script). If your npm version holds back install scripts and lists this package, approve it and install again:
-
-```bash
-npm install-scripts approve verifinow-support-chat-widget
+npm install @verifinow-sdk/support-chat-widget
 ```
 
 Make sure you have `react` and `react-dom` 19 installed.
@@ -49,8 +33,8 @@ Make sure you have `react` and `react-dom` 19 installed.
 Import the stylesheet once and render the widget with the current user:
 
 ```tsx
-import 'verifinow-support-chat-widget/style.css';
-import { SupportChatWidget } from 'verifinow-support-chat-widget';
+import '@verifinow-sdk/support-chat-widget/style.css';
+import { SupportChatWidget } from '@verifinow-sdk/support-chat-widget';
 
 function App() {
   return (
@@ -122,7 +106,7 @@ When the panel opens, the widget loads the user's messages and subscribes to the
 The widget needs a user, so render it only once you have one. This is how `verifinow-v2-idv-web` does it: the user comes from the verification link response and is kept in the store.
 
 ```tsx
-import { SupportChatWidget } from 'verifinow-support-chat-widget';
+import { SupportChatWidget } from '@verifinow-sdk/support-chat-widget';
 import { useAppSelector } from './store/hooks';
 
 const App = () => {
@@ -138,26 +122,41 @@ const App = () => {
 };
 ```
 
-### 5. When Support Cannot Be Reached
+### 5. Staying Above Other Screens
+
+By default the widget is drawn in the browser's [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer), which sits above every `z-index` on the page. Full-screen screens such as the Incode consent and camera screens use huge `z-index` values, so a widget in the page would end up hidden behind them. In the top layer it stays visible, and your app does not need any wrapper for it.
+
+Browsers without the Popover API (Safari before 17, Chrome before 114) fall back to the highest possible `z-index`.
+
+Only things that enter the top layer after the widget, such as a modal `<dialog>` or an element in real fullscreen, are drawn above it.
+
+To keep the widget in the page instead, so your own overlays can cover it, pass `layer="page"`. It then uses `z-index: 50`:
+
+```tsx
+<SupportChatWidget user={user} layer="page" />
+```
+
+### 6. When Support Cannot Be Reached
 
 If the messages cannot be loaded (the support system is down, the network is offline, or the `userId` is not a valid UUID), the panel shows a friendly warning instead of the conversation. Closing and reopening the panel tries again.
 
 If a message fails to send, the text stays in the box and a short error is shown above it, so the user can simply press send again.
 
+If the widget itself fails, it never takes your app down with it: an error in the open panel shows the same warning, and closing and reopening the panel tries again. Any other error hides the widget. Both are logged to the console with a `[support-chat-widget]` prefix.
+
 ![Warning shown when support cannot be reached](assets/error.png)
 
-### 6. Which Support System the Widget Talks To
+### 7. Which Support System the Widget Talks To
 
-There is one VerifiNow support system for every project, so its url is built into the package. Projects never pass it in.
+There is one VerifiNow support system for every project, so its url (`https://support-backend.verifinow.io`) is built into the package. Projects never pass it in.
 
-The url comes from `VITE_SUPPORT_API_URL` when the **widget** is built:
+To build the **widget** against another support system, set `VITE_SUPPORT_API_URL`. For the demo page with a local backend, put it in `.env`:
 
-| File | Used by | Value |
-|---|---|---|
-| `.env` | `npm run dev` (the demo page) | `http://localhost:3333` |
-| `.env.production` | `npm run build` (the package) | the production support system |
+```
+VITE_SUPPORT_API_URL=http://localhost:3333
+```
 
-`.env.production` is committed on purpose: installing from git builds the package, and the build needs the url. It only holds a public url, never put secrets in `VITE_` variables.
+`npm run build` reads `.env` too, so remove it before building a package by hand. Releases are built by CI, which has no env file and so uses the production url. Only put public urls in `VITE_` variables, never secrets.
 
 ---
 
@@ -168,6 +167,7 @@ The url comes from `VITE_SUPPORT_API_URL` when the **widget** is built:
 | Prop | Type | Required | Description |
 |---|---|---|---|
 | `user` | `SupportChatUser` | Yes | The person chatting with support. |
+| `layer` | `'top' \| 'page'` | No | `top` (default) draws the widget above everything in the browser's top layer. `page` draws it in the page with `z-index: 50`. |
 
 ### `SupportChatUser`
 
@@ -221,7 +221,7 @@ type SupportMessage = {
 
 The widget's styles are in a separate file, so import it once in your app:
 ```ts
-import 'verifinow-support-chat-widget/style.css';
+import '@verifinow-sdk/support-chat-widget/style.css';
 ```
 
 The stylesheet does **not** include a global CSS reset. Everything the widget needs is scoped to its root element, which has the `.verifinow-support` class, so your app's headings, buttons and spacing stay exactly as they are.
@@ -244,7 +244,7 @@ npm install
 ```bash
 npm run dev
 ```
-Opens a demo page with the widget, talking to a support system at `http://localhost:3333`. The demo uses a sample user (`Jane Doe`). To chat as someone else, add them to the page url:
+Opens a demo page with the widget, talking to the support system set in `.env` (see [Which Support System the Widget Talks To](#7-which-support-system-the-widget-talks-to)). The demo uses a sample user (`Jane Doe`). To chat as someone else, add them to the page url:
 
 ```
 http://localhost:5173/?userId=<uuid>&name=<name>&email=<email>

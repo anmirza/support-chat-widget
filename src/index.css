@@ -11,6 +11,18 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Browsers center popovers in a framed box. The widget keeps its own corner and look in the top layer. */
+  .verifinow-support[popover] {
+    top: auto;
+    left: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    color: inherit;
+    background: transparent;
+  }
+
   .verifinow-support *,
   .verifinow-support ::before,
   .verifinow-support ::after {

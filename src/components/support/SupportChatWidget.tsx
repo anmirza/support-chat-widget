@@ -2,10 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { Headset, LifeBuoy, Send, TriangleAlert, X } from 'lucide-react'
 import { useSupportChat } from '../../hooks/useSupportChat'
 import type { SupportChatUser } from '../../services/supportChatApi'
+import ErrorBoundary from './ErrorBoundary'
 
 const formatTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
-const ChatPanel = ({ user, onClose }: { user: SupportChatUser; onClose: () => void }) => {
+const SupportUnavailable = () => (
+  <div className="flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+    <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+    <p>We could not reach support right now. Please close this chat and try again in a moment.</p>
+  </div>
+)
+
+const ChatMessages = ({ user }: { user: SupportChatUser }) => {
   const { messages, status, send } = useSupportChat(user)
   const [text, setText] = useState('')
   const [isSending, setIsSending] = useState(false)
@@ -29,27 +37,7 @@ const ChatPanel = ({ user, onClose }: { user: SupportChatUser; onClose: () => vo
   }
 
   return (
-    <div className="flex h-[500px] max-h-[calc(100dvh-6rem)] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/10">
-      <header className="relative flex items-center gap-3 overflow-hidden bg-linear-to-br from-red-600 to-red-700 px-4 py-4 text-white">
-        <span className="pointer-events-none absolute -top-10 -right-8 h-28 w-28 rounded-full bg-white/10" />
-        <span className="pointer-events-none absolute -bottom-12 right-14 h-20 w-20 rounded-full bg-white/5" />
-        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-red-600 shadow-sm">
-          <Headset className="h-5 w-5" />
-        </span>
-        <div className="relative min-w-0 flex-1">
-          <p className="text-sm font-semibold">VerifiNow Support</p>
-          <p className="text-xs text-red-100">Our team replies to you here</p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close chat"
-          className="relative rounded-full p-1.5 text-red-100 hover:bg-white/15 hover:text-white"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </header>
-
+    <>
       <div className="flex-1 overflow-y-auto bg-slate-50 px-4 py-4">
         {status === 'loading' && (
           <div className="animate-pulse space-y-3">
@@ -58,12 +46,7 @@ const ChatPanel = ({ user, onClose }: { user: SupportChatUser; onClose: () => vo
           </div>
         )}
 
-        {status === 'error' && (
-          <div className="flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
-            <p>We could not reach support right now. Please close this chat and try again in a moment.</p>
-          </div>
-        )}
+        {status === 'error' && <SupportUnavailable />}
 
         {status === 'ready' && messages.length === 0 && (
           <div className="flex flex-col items-center px-2 py-10 text-center">
@@ -138,21 +121,78 @@ const ChatPanel = ({ user, onClose }: { user: SupportChatUser; onClose: () => vo
           </button>
         </div>
       </div>
-    </div>
+    </>
   )
 }
+
+const ChatPanel = ({ user, onClose }: { user: SupportChatUser; onClose: () => void }) => (
+  <div className="flex h-[500px] max-h-[calc(100dvh-6rem)] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/10">
+    <header className="relative flex items-center gap-3 overflow-hidden bg-linear-to-br from-red-600 to-red-700 px-4 py-4 text-white">
+      <span className="pointer-events-none absolute -top-10 -right-8 h-28 w-28 rounded-full bg-white/10" />
+      <span className="pointer-events-none absolute -bottom-12 right-14 h-20 w-20 rounded-full bg-white/5" />
+      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-red-600 shadow-sm">
+        <Headset className="h-5 w-5" />
+      </span>
+      <div className="relative min-w-0 flex-1">
+        <p className="text-sm font-semibold">VerifiNow Support</p>
+        <p className="text-xs text-red-100">Our team replies to you here</p>
+      </div>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close chat"
+        className="relative rounded-full p-1.5 text-red-100 hover:bg-white/15 hover:text-white"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </header>
+
+    {/* Closing and reopening the panel mounts the messages again, so a crash is retried there too. */}
+    <ErrorBoundary
+      fallback={
+        <div className="flex-1 bg-slate-50 px-4 py-4">
+          <SupportUnavailable />
+        </div>
+      }
+    >
+      <ChatMessages user={user} />
+    </ErrorBoundary>
+  </div>
+)
 
 export interface SupportChatWidgetProps {
   /** The person chatting with support. */
   user: SupportChatUser
+  /**
+   * Where the widget is drawn. `top` (the default) puts it in the browser's top layer, above every z-index,
+   * so full-screen overlays of the app or of SDKs such as Incode cannot cover it.
+   * `page` draws it in the page with `z-index: 50`, so the app's own overlays can cover it.
+   */
+  layer?: 'top' | 'page'
 }
 
 /** Support help button and panel. */
-const SupportChatWidget = ({ user }: SupportChatWidgetProps) => {
+const ChatWidget = ({ user, layer = 'top' }: SupportChatWidgetProps) => {
   const [isOpen, setIsOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const root = rootRef.current
+    // Browsers without the Popover API ignore the attribute and keep the highest z-index.
+    if (layer !== 'top' || !root || typeof root.showPopover !== 'function') return
+
+    root.showPopover()
+    return () => {
+      if (root.matches(':popover-open')) root.hidePopover()
+    }
+  }, [layer])
 
   return (
-    <div className="verifinow-support fixed right-4 bottom-4 z-50">
+    <div
+      ref={rootRef}
+      popover={layer === 'top' ? 'manual' : undefined}
+      className={`verifinow-support fixed right-4 bottom-4 ${layer === 'top' ? 'z-[2147483647]' : 'z-50'}`}
+    >
       {isOpen ? (
         <ChatPanel user={user} onClose={() => setIsOpen(false)} />
       ) : (
@@ -169,5 +209,12 @@ const SupportChatWidget = ({ user }: SupportChatWidgetProps) => {
     </div>
   )
 }
+
+/** An error in the widget hides it instead of breaking the app around it. */
+const SupportChatWidget = (props: SupportChatWidgetProps) => (
+  <ErrorBoundary>
+    <ChatWidget {...props} />
+  </ErrorBoundary>
+)
 
 export default SupportChatWidget

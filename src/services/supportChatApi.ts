@@ -1,8 +1,11 @@
 import axios from 'axios'
 import { Transmit } from '@adonisjs/transmit-client'
 
-/** The one support system every project talks to, set when the widget is built. */
-const API_URL: string = import.meta.env.VITE_SUPPORT_API_URL
+/**
+ * The one support system every project talks to. `VITE_SUPPORT_API_URL` can point the build elsewhere (the demo page uses
+ * a local backend). The release is built in CI without an env file, so it falls back to production.
+ */
+const API_URL: string = import.meta.env.VITE_SUPPORT_API_URL || 'https://support-backend.verifinow.io'
 
 const api = axios.create({ baseURL: API_URL })
 
