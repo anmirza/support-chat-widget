@@ -9,9 +9,9 @@
   "author": "Ahmed Nabeel <anmirza37@gmail.com>",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/anmirza/support_chat_widget/issues"
+    "url": "https://github.com/anmirza/support-chat-widget/issues"
   },
-  "homepage": "https://github.com/anmirza/support_chat_widget#readme",
+  "homepage": "https://github.com/anmirza/support-chat-widget#readme",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
