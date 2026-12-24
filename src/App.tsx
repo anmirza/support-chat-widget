@@ -8,6 +8,6 @@ const demoUser: SupportChatUser = {
   email: params.get('email') ?? 'jane@example.com',
 }
 
-const App = () => <SupportChatWidget user={demoUser} />
+const App = () => <SupportChatWidget user={demoUser} apiUrl={params.get('apiUrl') ?? undefined} />
 
 export default App

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Headset, LifeBuoy, Send, TriangleAlert, X } from 'lucide-react'
 import { useSupportChat } from '../../hooks/useSupportChat'
-import type { SupportChatUser } from '../../services/supportChatApi'
+import { normalizeApiUrl, type SupportChatUser } from '../../services/supportChatApi'
 import ErrorBoundary from './ErrorBoundary'
 
 const formatTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -13,8 +13,8 @@ const SupportUnavailable = () => (
   </div>
 )
 
-const ChatMessages = ({ user }: { user: SupportChatUser }) => {
-  const { messages, status, send } = useSupportChat(user)
+const ChatMessages = ({ user, apiUrl }: { user: SupportChatUser; apiUrl: string }) => {
+  const { messages, status, send } = useSupportChat(user, apiUrl)
   const [text, setText] = useState('')
   const [isSending, setIsSending] = useState(false)
   const [sendFailed, setSendFailed] = useState(false)
@@ -125,7 +125,7 @@ const ChatMessages = ({ user }: { user: SupportChatUser }) => {
   )
 }
 
-const ChatPanel = ({ user, onClose }: { user: SupportChatUser; onClose: () => void }) => (
+const ChatPanel = ({ user, apiUrl, onClose }: { user: SupportChatUser; apiUrl: string; onClose: () => void }) => (
   <div className="flex h-[500px] max-h-[calc(100dvh-6rem)] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/10">
     <header className="relative flex items-center gap-3 overflow-hidden bg-linear-to-br from-red-600 to-red-700 px-4 py-4 text-white">
       <span className="pointer-events-none absolute -top-10 -right-8 h-28 w-28 rounded-full bg-white/10" />
@@ -155,7 +155,7 @@ const ChatPanel = ({ user, onClose }: { user: SupportChatUser; onClose: () => vo
         </div>
       }
     >
-      <ChatMessages user={user} />
+      <ChatMessages user={user} apiUrl={apiUrl} />
     </ErrorBoundary>
   </div>
 )
@@ -163,6 +163,11 @@ const ChatPanel = ({ user, onClose }: { user: SupportChatUser; onClose: () => vo
 export interface SupportChatWidgetProps {
   /** The person chatting with support. */
   user: SupportChatUser
+  /**
+   * Url of the support system backend, such as `https://support-backend.example.com`.
+   * Defaults to the VerifiNow support system (`https://support-backend.verifinow.io`).
+   */
+  apiUrl?: string
   /**
    * Where the widget is drawn. `top` (the default) puts it in the browser's top layer, above every z-index,
    * so full-screen overlays of the app or of SDKs such as Incode cannot cover it.
@@ -172,7 +177,7 @@ export interface SupportChatWidgetProps {
 }
 
 /** Support help button and panel. */
-const ChatWidget = ({ user, layer = 'top' }: SupportChatWidgetProps) => {
+const ChatWidget = ({ user, apiUrl, layer = 'top' }: SupportChatWidgetProps) => {
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -194,7 +199,7 @@ const ChatWidget = ({ user, layer = 'top' }: SupportChatWidgetProps) => {
       className={`verifinow-support fixed right-4 bottom-4 ${layer === 'top' ? 'z-[2147483647]' : 'z-50'}`}
     >
       {isOpen ? (
-        <ChatPanel user={user} onClose={() => setIsOpen(false)} />
+        <ChatPanel user={user} apiUrl={normalizeApiUrl(apiUrl)} onClose={() => setIsOpen(false)} />
       ) : (
         <button
           type="button"

@@ -6,7 +6,7 @@ A drop-in React chat widget that lets VerifiNow users talk to the support team f
 
 ## Features
 
-- **One Component**: Render `<SupportChatWidget user={...} />` and you are done. No provider, no setup call, no API url to pass.
+- **One Component**: Render `<SupportChatWidget user={...} />` and you are done. No provider and no setup call. Pass `apiUrl` to use your own support backend.
 - **Live Replies**: Staff replies arrive instantly over a live stream, and missed messages are reloaded after a reconnect.
 - **Persistent Conversations**: The chat belongs to the user's `userId`, so users can close the page and come back later to read the reply.
 - **No Login Needed**: The widget identifies the user from the details you pass in. The first message creates their chat.
@@ -148,15 +148,23 @@ If the widget itself fails, it never takes your app down with it: an error in th
 
 ### 7. Which Support System the Widget Talks To
 
-There is one VerifiNow support system for every project, so its url (`https://support-backend.verifinow.io`) is built into the package. Projects never pass it in.
+Pass the url of the support backend with the `apiUrl` prop. It is used for the messages and for the live stream:
 
-To build the **widget** against another support system, set `VITE_SUPPORT_API_URL`. For the demo page with a local backend, put it in `.env`:
+```tsx
+<SupportChatWidget user={user} apiUrl="https://support-backend.example.com" />
+```
+
+Take it from your own app's config, for example `apiUrl={import.meta.env.VITE_SUPPORT_API_URL}`, so each environment of your app can point to its own support system. A trailing slash is fine.
+
+When `apiUrl` is left out, the widget talks to the VerifiNow support system (`https://support-backend.verifinow.io`). The support backend must allow your app's origin in its CORS settings.
+
+For the demo page, set `VITE_SUPPORT_API_URL` in the widget's `.env` to change that default, or add `?apiUrl=<url>` to the page url:
 
 ```
 VITE_SUPPORT_API_URL=http://localhost:3333
 ```
 
-`npm run build` reads `.env` too, so remove it before building a package by hand. Releases are built by CI, which has no env file and so uses the production url. Only put public urls in `VITE_` variables, never secrets.
+`npm run build` reads `.env` too, so remove it before building a package by hand. Releases are built by CI, which has no env file and so default to the production url. Only put public urls in `VITE_` variables, never secrets.
 
 ---
 
@@ -167,6 +175,7 @@ VITE_SUPPORT_API_URL=http://localhost:3333
 | Prop | Type | Required | Description |
 |---|---|---|---|
 | `user` | `SupportChatUser` | Yes | The person chatting with support. |
+| `apiUrl` | `string` | No | Url of the support backend. Defaults to `https://support-backend.verifinow.io`. |
 | `layer` | `'top' \| 'page'` | No | `top` (default) draws the widget above everything in the browser's top layer. `page` draws it in the page with `z-index: 50`. |
 
 ### `SupportChatUser`
@@ -247,7 +256,7 @@ npm run dev
 Opens a demo page with the widget, talking to the support system set in `.env` (see [Which Support System the Widget Talks To](#7-which-support-system-the-widget-talks-to)). The demo uses a sample user (`Jane Doe`). To chat as someone else, add them to the page url:
 
 ```
-http://localhost:5173/?userId=<uuid>&name=<name>&email=<email>
+http://localhost:5173/?userId=<uuid>&name=<name>&email=<email>&apiUrl=<url>
 ```
 
 The demo page (`index.html`, `src/main.tsx`, `src/App.tsx`) is not part of the package.
